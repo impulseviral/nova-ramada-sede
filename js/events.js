@@ -234,9 +234,9 @@ const EVENTS = [
       planilhaVendidas: "1vVGZm6JphK1Rw7S7OWOKkM9AJ9gxXFhMwGCIyHpaqXE",
       // Reserva: vendidas escritas direto aqui (somam com a planilha),
       // ex.: chopeirasVendidas: [13], mesasVendidas: [5, 6].
-      // 08/12/2026: as chopeiras esgotaram. As posições 1 a 13 viraram as mesas 21 a 33
-      // (ver main.js, layoutItens); as chopeiras 14 a 18 aparecem todas como vendidas.
-      chopeirasVendidas: [14, 15, 16, 17, 18],
+      // 08/12/2026: as posições 1 a 13 viraram as mesas 21 a 33 (ver main.js, layoutItens).
+      // As chopeiras 16 e 18 ficam sem marcar, a pedido da organização.
+      chopeirasVendidas: [14, 15, 17],
       mesasVendidas: [],
     },
     lancamentoLotes: LANCAMENTO_LOTES,
