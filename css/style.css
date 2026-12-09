@@ -1561,6 +1561,18 @@ section {
   text-transform: uppercase;
 }
 
+/* No bloco do barril, a regra ".chopp-barril p" deixava a letra marrom. */
+.chopp-barril .chopp-esgotado {
+  color: #fff;
+  font-size: 0.82rem;
+  margin: 2px 0 10px;
+}
+
+.chopp-barril-esgotado .chopp-barril-tamanhos,
+.chopp-barril-esgotado .chopp-barril-tamanhos + p {
+  opacity: 0.55;
+}
+
 .lg-esgotado {
   display: table;
   margin: -12px auto 10px;

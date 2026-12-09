@@ -166,8 +166,8 @@ const EVENTS = [
       avisoLotes: {
         mudaEm: "2026-12-12T00:00:00-03:00",
         antes: {
-          curto: "🎟️ Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às 23h59!",
-          longo: "Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às 23h59. A partir de sábado, 12/12, à 0h, o ingresso passa para R$ 65,00. Faça sua reserva agora mesmo!",
+          curto: "🎟️ Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às\u00a023h59!",
+          longo: "Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às\u00a023h59. A partir de sábado, 12/12, à\u00a00h, o ingresso passa para R$ 65,00. Faça sua reserva agora mesmo!",
         },
         depois: {
           curto: "🎟️ Lote 2 à venda: R$ 65,00",

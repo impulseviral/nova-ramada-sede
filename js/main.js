@@ -238,7 +238,7 @@ function criarBlocoChopps(chopps) {
       <div class="chopp-chopps-conteudo">
         <p class="chopp-chopps-intro">${chopps.intro}</p>
         <ul class="chopp-torneiras">${torneiras}</ul>
-        <div class="chopp-barril">
+        <div class="chopp-barril${chopps.aviso ? " chopp-barril-esgotado" : ""}">
           <div class="chopp-barril-icone">${iconesChopp("barril")}</div>
           <div>
             <h5>Barril exclusivo para o seu grupo</h5>
@@ -715,7 +715,7 @@ function criarBlocoLayout(layout) {
     </div>
     ${layout.aviso ? `<p class="chopp-esgotado lg-esgotado">${layout.aviso}</p>` : ""}
     ${layout.avisoMesas ? `<p class="lg-aviso-mesas">${layout.avisoMesas}</p>` : ""}
-    <p class="lg-intro">Veja onde vão ficar as chopeiras e as mesas e já escolha a posição que você quer para a hora da compra. <strong>Toque no layout para marcar.</strong></p>
+    <p class="lg-intro">Veja onde fica cada mesa e já escolha a sua para a hora da compra. <strong>Toque no layout para marcar.</strong></p>
     <div class="lg-grade">
       <div class="lg-mapa-caixa">
         <div class="lg-mapa" id="lg-mapa" data-vendidas="${vendidas.join(",")}" data-planilha="${layout.planilhaVendidas || ""}">
