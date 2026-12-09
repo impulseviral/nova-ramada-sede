@@ -11,12 +11,21 @@ export const MAX_POSICOES = 6; // posições por reserva
 export const MAX_POSICOES_POR_IP = 20;
 const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem 0/O, 1/I/L
 
+// Desde 08/12/2026 as chopeiras 1 a 13 viraram as mesas 21 a 33 (mesmo lugar,
+// parede da esquerda). Igual a layoutItens em js/main.js: mude nos dois.
 export const POSICOES = (() => {
   const chaves = [];
-  for (let n = 1; n <= 18; n++) chaves.push(`chopeira-${n}`);
-  for (let n = 1; n <= 20; n++) chaves.push(`mesa-${n}`);
+  for (let n = 14; n <= 18; n++) chaves.push(`chopeira-${n}`);
+  for (let n = 1; n <= 33; n++) chaves.push(`mesa-${n}`);
   return chaves;
 })();
+
+// Na planilha, "Chopeira 1" a "Chopeira 13" valem como mesas 21 a 33 enquanto
+// as linhas não forem renomeadas.
+function chaveDaPlanilha(tipo, num) {
+  if (tipo === "chopeira" && num >= 1 && num <= 13) return `mesa-${num + 20}`;
+  return `${tipo}-${num}`;
+}
 const VALIDAS = new Set(POSICOES);
 
 export function posicaoValida(chave) {
@@ -97,7 +106,7 @@ export function interpretarPlanilha(texto) {
     }
     const posicao = /^(chopeira|mesa)\s*(\d{1,2})$/i.exec(rotulo);
     if (!posicao) continue;
-    const chave = `${posicao[1].toLowerCase()}-${Number(posicao[2])}`;
+    const chave = chaveDaPlanilha(posicao[1].toLowerCase(), Number(posicao[2]));
     if (!posicaoValida(chave)) continue;
     if (valor) comSituacao++;
     if (/^vend/.test(valor)) {

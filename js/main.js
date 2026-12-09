@@ -181,6 +181,32 @@ function criarGradeDestaques(destaques) {
   `;
 }
 
+// Novidades com os cartazes da organização, lado a lado; tocar abre o cartaz inteiro.
+function criarBlocoNovidades(novidades) {
+  if (!novidades || !novidades.itens || !novidades.itens.length) return "";
+  const cards = novidades.itens
+    .map(
+      (n) => `
+        <figure class="chopp-novidade">
+          <a class="chopp-novidade-cartaz" href="${n.imagem}" target="_blank" rel="noopener" aria-label="Ver o cartaz inteiro: ${n.titulo}">
+            <img src="${n.imagem}" alt="${n.imagemAlt || n.titulo}" width="${n.largura || 640}" height="${n.altura || 1137}" loading="lazy" decoding="async" />
+          </a>
+          <figcaption>
+            <h5>${n.titulo}</h5>
+            <p>${n.descricao}</p>
+          </figcaption>
+        </figure>`
+    )
+    .join("");
+  return `
+    <div class="chopp-bloco-titulo">
+      <span class="chopp-etiqueta">${novidades.etiqueta}</span>
+      <h4>${novidades.titulo}</h4>
+    </div>
+    <div class="chopp-novidades">${cards}</div>
+  `;
+}
+
 function criarBlocoChopps(chopps) {
   if (!chopps) return "";
 
@@ -212,10 +238,11 @@ function criarBlocoChopps(chopps) {
       <div class="chopp-chopps-conteudo">
         <p class="chopp-chopps-intro">${chopps.intro}</p>
         <ul class="chopp-torneiras">${torneiras}</ul>
-        <div class="chopp-barril">
+        <div class="chopp-barril${chopps.aviso ? " chopp-barril-esgotado" : ""}">
           <div class="chopp-barril-icone">${iconesChopp("barril")}</div>
           <div>
             <h5>Barril exclusivo para o seu grupo</h5>
+            ${chopps.aviso ? `<p class="chopp-esgotado">${chopps.aviso}</p>` : ""}
             ${tamanhosHtml}
             <p>${chopps.barril}</p>
           </div>
@@ -271,17 +298,32 @@ const layoutEstado = {
 // Depois do baile o site para de consultar o servidor.
 const LAYOUT_FIM = Date.parse("2026-12-13T06:00:00-03:00");
 
+// Desde 08/12/2026 as posições das chopeiras 1 a 13 (parede da esquerda) são as
+// mesas 21 a 33: a chopeira 1 virou a mesa 21 e a chopeira 13, a mesa 33.
+// As chopeiras 14 a 18 continuam na parede da direita.
+const MESA_PAREDE_INICIO = 21;
+const MESA_PAREDE_FIM = 33;
+
 function layoutItens() {
   const itens = [];
-  for (let n = 1; n <= 18; n++) {
-    const esquerda = n <= 13; // 1 a 13 na parede da esquerda, 14 a 18 na da direita
-    itens.push({ tipo: "chopeira", num: n, x: esquerda ? 43 : 781, y: 322 + 71 * (esquerda ? n - 1 : n - 14) });
+  for (let n = 14; n <= 18; n++) {
+    itens.push({ tipo: "chopeira", num: n, x: 781, y: 322 + 71 * (n - 14) });
   }
   for (let n = 1; n <= 20; n++) {
     // 4 fileiras de 5; a fileira das mesas 1 a 5 é a mais perto do palco
     itens.push({ tipo: "mesa", num: n, x: 321 + 102 * ((n - 1) % 5), y: 774 + 124 * Math.floor((n - 1) / 5) });
   }
+  for (let n = MESA_PAREDE_INICIO; n <= MESA_PAREDE_FIM; n++) {
+    itens.push({ tipo: "mesa", num: n, parede: true, x: 43, y: 322 + 71 * (n - MESA_PAREDE_INICIO) });
+  }
   return itens;
+}
+
+// Na planilha, "Chopeira 1" a "Chopeira 13" valem como mesas 21 a 33, enquanto
+// as linhas não forem renomeadas para "Mesa 21" a "Mesa 33".
+function chaveDaPlanilha(tipo, num) {
+  if (tipo === "chopeira" && num >= 1 && num <= 13) return `mesa-${num + 20}`;
+  return `${tipo}-${num}`;
 }
 
 function layoutChaveValida(chave) {
@@ -299,6 +341,7 @@ function layoutPosicao(chave) {
   if (partes[0] === "chopeira") {
     return num <= 13 ? "Parede da esquerda, entre os banheiros" : "Parede da direita, entre o palco e o bar";
   }
+  if (num >= MESA_PAREDE_INICIO) return "Parede da esquerda, entre os banheiros";
   const fileira = Math.ceil(num / 5);
   const coluna = ((num - 1) % 5) + 1;
   const textoFileira = [
@@ -487,6 +530,42 @@ function svgChopeira(item, situacao) {
     </g>`;
 }
 
+function svgMesaParede(item, situacao) {
+  const { num, x, y } = item;
+  const ocupada = LAYOUT_OCUPADA[situacao];
+  if (ocupada) {
+    return `
+    <g class="lg-item lg-parede lg-${situacao}" data-chave="mesa-${num}" ${layoutAtributos(`Mesa ${num}`, situacao)}>
+      <rect class="lg-alvo" x="${x - 6}" y="${y - 6}" width="212" height="71" rx="12"/>
+      <rect x="${x}" y="${y}" width="200" height="59" rx="8" fill="${ocupada.corpo}" stroke="${ocupada.borda}" stroke-width="2.4"/>
+      <g class="lg-ocupada-palavra">
+        <text class="lg-num-ocupada" x="${x + 34}" y="${y + 41}" font-size="32" text-anchor="middle" fill="${ocupada.numero}">${num}</text>
+        <rect x="${x + 66}" y="${y + 12}" width="126" height="35" rx="8" fill="${ocupada.faixa}"/>
+        <text x="${x + 129}" y="${y + 37 - (22 - ocupada.letraChopeira) / 2}" font-size="${ocupada.letraChopeira}" text-anchor="middle" fill="${ocupada.letraFaixa}" letter-spacing="1">${ocupada.rotulo}</text>
+      </g>
+      <g class="lg-ocupada-cor">
+        <rect x="${x}" y="${y}" width="200" height="59" rx="8" fill="${ocupada.faixa}" stroke="${ocupada.borda}" stroke-width="3"/>
+        ${situacao === "reservada" ? `<rect x="${x}" y="${y}" width="200" height="59" rx="8" fill="url(#lg-listras)"/>` : ""}
+        <text x="${x + 100}" y="${y + 48}" font-size="52" text-anchor="middle" fill="${ocupada.letraFaixa}">${num}</text>
+      </g>
+    </g>`;
+  }
+  return `
+    <g class="lg-item lg-parede" data-chave="mesa-${num}" ${layoutAtributos(`Mesa ${num}`, "livre")}>
+      <rect class="lg-alvo" x="${x - 6}" y="${y - 6}" width="212" height="71" rx="12"/>
+      <rect class="lg-forma" x="${x}" y="${y}" width="200" height="59" rx="8" fill="#ffe3ad" stroke="#171d2c" stroke-width="2.4"/>
+      <g class="lg-icone" fill="#f7dca7" stroke="#171d2c" stroke-width="2">
+        <rect x="${x + 14}" y="${y + 9}" width="16" height="11" rx="3"/>
+        <rect x="${x + 34}" y="${y + 9}" width="16" height="11" rx="3"/>
+        <rect x="${x + 14}" y="${y + 39}" width="16" height="11" rx="3"/>
+        <rect x="${x + 34}" y="${y + 39}" width="16" height="11" rx="3"/>
+        <rect x="${x + 10}" y="${y + 21}" width="44" height="17" rx="4" fill="#fff4dc"/>
+      </g>
+      <text class="lg-texto lg-texto-longo" x="${x + 72}" y="${y + 38}" font-size="20" fill="#111322">Mesa ${num}</text>
+      <text class="lg-texto lg-texto-curto" x="${x + 131}" y="${y + 48}" font-size="52" text-anchor="middle" fill="#111322">${num}</text>
+    </g>`;
+}
+
 function svgMesa(item, situacao) {
   const { num, x: cx, y: cy } = item;
   const cadeiras = `
@@ -588,10 +667,11 @@ function criarSvgGinasio(situacoes) {
   const itens = layoutItens();
   const desenhar = (i) => {
     const situacao = situacoes[`${i.tipo}-${i.num}`] || "livre";
+    if (i.parede) return svgMesaParede(i, situacao);
     return i.tipo === "chopeira" ? svgChopeira(i, situacao) : svgMesa(i, situacao);
   };
   return `
-    <svg viewBox="12 140 1000 1366" width="1000" height="1366" role="group" aria-label="Layout do ginásio: palco no fundo, chopeiras nas paredes e mesas no centro" font-family="Mulish, Arial, sans-serif" font-weight="800">
+    <svg viewBox="12 140 1000 1366" width="1000" height="1366" role="group" aria-label="Layout do ginásio: palco no fundo, mesas no centro e na parede da esquerda, chopeiras na parede da direita" font-family="Mulish, Arial, sans-serif" font-weight="800">
       <defs>
         <linearGradient id="lg-papel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefe"/><stop offset="1" stop-color="#f6f5fa"/></linearGradient>
         <linearGradient id="lg-palco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d3fc"/><stop offset="1" stop-color="#b778d8"/></linearGradient>
@@ -633,7 +713,9 @@ function criarBlocoLayout(layout) {
       <span class="chopp-etiqueta">Layout do ginásio</span>
       <h4>Onde fica cada chopeira e cada mesa</h4>
     </div>
-    <p class="lg-intro">Veja onde vão ficar as chopeiras e as mesas e já escolha a posição que você quer para a hora da compra. <strong>Toque no layout para marcar.</strong></p>
+    ${layout.aviso ? `<p class="chopp-esgotado lg-esgotado">${layout.aviso}</p>` : ""}
+    ${layout.avisoMesas ? `<p class="lg-aviso-mesas">${layout.avisoMesas}</p>` : ""}
+    <p class="lg-intro">Veja onde fica cada mesa e já escolha a sua para a hora da compra. <strong>Toque no layout para marcar.</strong></p>
     <div class="lg-grade">
       <div class="lg-mapa-caixa">
         <div class="lg-mapa" id="lg-mapa" data-vendidas="${vendidas.join(",")}" data-planilha="${layout.planilhaVendidas || ""}">
@@ -644,7 +726,7 @@ function criarBlocoLayout(layout) {
       <div class="lg-lateral">
         <div class="lg-painel">
           <h5 id="lg-painel-titulo" tabindex="-1">Sua escolha</h5>
-          <p class="lg-vazio" id="lg-vazio">Nenhuma posição marcada ainda. Toque numa chopeira ou numa mesa no layout.</p>
+          <p class="lg-vazio" id="lg-vazio">Nenhuma posição marcada ainda. Toque numa mesa livre no layout.</p>
           <p class="lg-perdidas" id="lg-perdidas" hidden></p>
           <div class="lg-reserva" id="lg-reserva" hidden>
             <p class="lg-reserva-titulo" id="lg-reserva-titulo" tabindex="-1">Reservado para você</p>
@@ -663,8 +745,8 @@ function criarBlocoLayout(layout) {
         </div>
         <div class="lg-legenda">
           <ul>
-            <li><strong>Chopeiras 1 a 13:</strong> parede da esquerda, entre os dois banheiros.</li>
-            <li><strong>Chopeiras 14 a 18:</strong> parede da direita, entre o palco e o bar.</li>
+            <li><strong>Mesas 21 a 33:</strong> parede da esquerda, entre os dois banheiros, no lugar das chopeiras 1 a 13.</li>
+            <li><strong>Chopeiras 14 a 18:</strong> parede da direita, entre o palco e o bar (esgotadas).</li>
             <li><strong>Mesas 1 a 20:</strong> no centro, em 4 fileiras de 5. A fileira das mesas 1 a 5 é a mais perto do palco.</li>
             <li id="lg-legenda-reservada" hidden><strong class="lg-legenda-selo lg-legenda-reservada">RESERVADA</strong> posição segura para alguém. A reserva feita pelo site vale por 1 hora; se a compra não for confirmada com a Andréia ou a Raquel, a posição volta a ficar livre.</li>
             <li id="lg-legenda-vendida"${vendidas.length ? "" : " hidden"}><strong class="lg-legenda-selo lg-legenda-vendida">VENDIDA</strong> posição que já foi vendida.</li>
@@ -1056,7 +1138,7 @@ function planilhaDoCsv(texto) {
     }
     const posicao = /^(chopeira|mesa)\s*(\d{1,2})$/i.exec(rotulo);
     if (!posicao) return;
-    const chave = `${posicao[1].toLowerCase()}-${Number(posicao[2])}`;
+    const chave = chaveDaPlanilha(posicao[1].toLowerCase(), Number(posicao[2]));
     if (!layoutChaveValida(chave)) return;
     if (valor) comSituacao++;
     if (/^vend/.test(valor) && vendidas.indexOf(chave) === -1) vendidas.push(chave);
@@ -1647,19 +1729,76 @@ function iniciarLayoutGinasio() {
 
 // Tabela de preços (lotes de ingresso e barris). Começa escondida e aparece na
 // abertura das vendas, junto com os botões de compra (ver abrirVendas).
-function criarBlocoPrecos(precos) {
-  if (!precos) return "";
-  const selos = { "a-venda": "À venda", "em-breve": "Em breve" };
-  const lotes = (precos.lotes || [])
-    .map(
-      (l) => `
+const SELOS_LOTE = { "a-venda": "À venda", "em-breve": "Em breve", encerrado: "Encerrado" };
+let lotesDaTabela = [];
+let avisoLotes = null;
+
+// Texto do aviso da troca de lote ("curto" ou "longo") para o horário dado.
+function textoAvisoLotes(tamanho, agora) {
+  if (!avisoLotes) return "";
+  const muda = Date.parse(avisoLotes.mudaEm);
+  const fase = !isNaN(muda) && agora >= muda ? avisoLotes.depois : avisoLotes.antes;
+  return (fase && fase[tamanho]) || "";
+}
+
+function criarAvisoLotes(tamanho, classe) {
+  const texto = textoAvisoLotes(tamanho, agoraServidor());
+  return texto ? `<p class="chopp-aviso-lote ${classe}" data-aviso-lote="${tamanho}">${texto}</p>` : "";
+}
+
+// Depois de "mudaEm", valem os campos de "depois" (ex.: o Lote 1 encerra e o
+// Lote 2 abre à 0h de 12/12), sem precisar publicar o site de novo.
+function loteAgora(lote, agora) {
+  const muda = lote.mudaEm ? Date.parse(lote.mudaEm) : NaN;
+  return lote.depois && !isNaN(muda) && agora >= muda ? Object.assign({}, lote, lote.depois) : lote;
+}
+
+function criarItensLotes(lotes, agora) {
+  return lotes
+    .map((original) => {
+      const l = loteAgora(original, agora);
+      return `
         <li class="chopp-lote chopp-lote-${l.situacao}">
           <p class="chopp-lote-nome"><strong>${l.nome}</strong>${l.valor ? `<span class="chopp-preco">${l.valor.replace(" ", "&nbsp;")}</span>` : ""}</p>
-          <p class="chopp-lote-detalhe">${selos[l.situacao] ? `<span class="chopp-lote-selo">${selos[l.situacao]}</span> ` : ""}${l.detalhe}</p>
+          <p class="chopp-lote-detalhe">${SELOS_LOTE[l.situacao] ? `<span class="chopp-lote-selo">${SELOS_LOTE[l.situacao]}</span> ` : ""}${l.detalhe}</p>
           ${l.chamada ? `<p class="chopp-lote-chamada">${l.chamada}</p>` : ""}
-        </li>`
-    )
+        </li>`;
+    })
     .join("");
+}
+
+// Confere a cada 30 s se algum lote mudou de situação (com o relógio do
+// servidor) e redesenha a lista; para quando todas as trocas já aconteceram.
+function iniciarTrocaDeLotes() {
+  const lista = document.getElementById("chopp-lotes");
+  const trocas = lotesDaTabela
+    .map((l) => Date.parse(l.mudaEm))
+    .concat(avisoLotes ? [Date.parse(avisoLotes.mudaEm)] : [])
+    .filter((ms) => !isNaN(ms));
+  if (!trocas.length) return;
+  let ultimo = null;
+  const conferir = () => {
+    const agora = agoraServidor();
+    const html = criarItensLotes(lotesDaTabela, agora);
+    if (lista && html !== ultimo) {
+      lista.innerHTML = html;
+      ultimo = html;
+    }
+    document.querySelectorAll("[data-aviso-lote]").forEach((el) => {
+      const texto = textoAvisoLotes(el.getAttribute("data-aviso-lote"), agora);
+      if (texto && el.textContent !== texto) el.textContent = texto;
+    });
+    if (trocas.every((ms) => agora >= ms + 60000)) clearInterval(timer);
+  };
+  const timer = setInterval(conferir, 30000);
+  conferir();
+}
+
+function criarBlocoPrecos(precos) {
+  if (!precos) return "";
+  lotesDaTabela = precos.lotes || [];
+  avisoLotes = precos.avisoLotes || null;
+  const lotes = criarItensLotes(lotesDaTabela, agoraServidor());
   const inclui = (precos.barrilInclui || []).map((item) => `<li>${item}</li>`).join("");
   const barris = (precos.barris || [])
     .map(
@@ -1688,13 +1827,15 @@ function criarBlocoPrecos(precos) {
         <span class="chopp-etiqueta">Valores</span>
         <h4>Tabela de preços</h4>
       </div>
+      ${criarAvisoLotes("longo", "chopp-aviso-lote-tabela")}
       <div class="chopp-precos">
         <section class="chopp-precos-grupo" aria-labelledby="precos-lotes">
           <h5 id="precos-lotes">${precos.lotesTitulo}</h5>
-          <ul class="chopp-lotes">${lotes}</ul>
+          <ul class="chopp-lotes" id="chopp-lotes">${lotes}</ul>
         </section>
-        <section class="chopp-precos-grupo" aria-labelledby="precos-barris">
+        <section class="chopp-precos-grupo${precos.barrisAviso ? " chopp-barris-esgotados" : ""}" aria-labelledby="precos-barris">
           <h5 id="precos-barris">${precos.barrisTitulo}</h5>
+          ${precos.barrisAviso ? `<p class="chopp-esgotado">${precos.barrisAviso}</p>` : ""}
           ${inclui ? `<p class="chopp-barris-inclui-titulo">Cada barril inclui:</p><ul class="chopp-barris-inclui">${inclui}</ul>` : ""}
           ${barris}
         </section>
@@ -1779,7 +1920,7 @@ function abrirVendas(contador) {
   contador.hidden = true;
   document.getElementById("chopp-lancamento-titulo").textContent = "🎟️ Lotes à venda!";
   document.getElementById("chopp-lancamento-texto").textContent =
-    "Os lotes de ingressos e os combos com barril de chopp já estão à venda pelo WhatsApp da Andréia e da Raquel.";
+    "Os lotes de ingressos já estão à venda pelo WhatsApp da Andréia e da Raquel. As chopeiras já estão esgotadas!";
   document.getElementById("chopp-lancamento-compra").hidden = false;
   // Peças novas com teste de existência: um erro aqui não pode impedir a abertura.
   const umaDelas = document.getElementById("chopp-lancamento-uma");
@@ -1816,11 +1957,15 @@ function criarSecaoChopp(evento) {
           <span class="chopp-selo-data">${dia} de ${mes.charAt(0).toUpperCase() + mes.slice(1)} · ${evento.dataLabel.split("·")[1] ? evento.dataLabel.split("·")[1].trim() : ""}</span>
           <h3 class="chopp-titulo">${evento.titulo}</h3>
           <p class="chopp-subtitulo">${evento.subtitulo}</p>
+          ${blocoSeguro(() => {
+            avisoLotes = (evento.tabelaPrecos && evento.tabelaPrecos.avisoLotes) || null;
+            return criarAvisoLotes("curto", "chopp-aviso-lote-hero");
+          })}
           <div class="card-acoes">
             <a class="botao botao-whatsapp" href="${waLink(evento.mensagemWhatsapp)}" target="_blank" rel="noopener">
               ${iconeWhatsapp()} Reservar pelo Whatsapp
             </a>
-            <a class="botao botao-secundario" href="#localizacao">${iconePin()} Como chegar</a>
+            <a class="botao botao-secundario" href="#localizacao">${iconePin()} Como chegar no evento</a>
           </div>
         </div>
       </div>
@@ -1828,6 +1973,7 @@ function criarSecaoChopp(evento) {
         <p class="chopp-intro">${evento.intro}</p>
         ${criarBlocoTimeline(evento.programacao)}
         ${criarGradeDestaques(evento.destaquesEvento)}
+        ${blocoSeguro(() => criarBlocoNovidades(evento.novidades))}
         ${criarBlocoChopps(evento.chopps)}
         ${blocoSeguro(() => criarBlocoPrecos(evento.tabelaPrecos))}
         ${blocoSeguro(() => criarBlocoLayout(evento.layoutGinasio))}
@@ -1930,6 +2076,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarEventos,
     iniciarLayoutGinasio,
     iniciarContagemRegressiva,
+    iniciarTrocaDeLotes,
     montarLinksLocalizacao,
     montarWhatsappFlutuante,
     montarRedesSociais,

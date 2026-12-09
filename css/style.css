@@ -1516,6 +1516,172 @@ section {
   }
 }
 
+/* --- Aviso da troca de lote (card do início e alto da tabela) --- */
+.chopp-aviso-lote {
+  margin: 0 auto;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.chopp-aviso-lote-hero {
+  display: inline-block;
+  max-width: 520px;
+  margin: 4px auto 20px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--chopp-dourado);
+  color: var(--chopp-marrom);
+  font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.chopp-aviso-lote-tabela {
+  max-width: 760px;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #fff3d6;
+  border: 2px solid var(--chopp-dourado);
+  color: var(--chopp-vermelho);
+  font-size: 1rem;
+}
+
+/* --- "Chopeiras esgotadas!" --- */
+.chopp-esgotado {
+  display: inline-block;
+  margin: 2px 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* No bloco do barril, a regra ".chopp-barril p" deixava a letra marrom. */
+.chopp-barril .chopp-esgotado {
+  color: #fff;
+  font-size: 0.82rem;
+  margin: 2px 0 10px;
+}
+
+.chopp-barril-esgotado .chopp-barril-tamanhos,
+.chopp-barril-esgotado .chopp-barril-tamanhos + p {
+  opacity: 0.55;
+}
+
+.lg-esgotado {
+  display: table;
+  margin: -12px auto 10px;
+}
+
+.lg-aviso-mesas {
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff3d6;
+  border: 2px solid var(--chopp-dourado);
+  color: var(--chopp-marrom);
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Barris apagados: cada barril inclui mesa com chopeira, e elas esgotaram. */
+.chopp-barris-esgotados .chopp-barris-inclui,
+.chopp-barris-esgotados .chopp-barris-marca {
+  opacity: 0.55;
+}
+
+/* Lote encerrado */
+.chopp-lote-encerrado {
+  background: #efebe4;
+}
+
+.chopp-lote-encerrado .chopp-preco {
+  color: #9a8c7a;
+  text-decoration: line-through;
+}
+
+.chopp-lote-encerrado .chopp-lote-selo {
+  background: #7a6a58;
+  color: #fff;
+}
+
+/* --- Novidades com os cartazes (bar de drinks e entrevero) --- */
+.chopp-novidades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.chopp-novidade {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(36, 21, 9, 0.12);
+  border: 1px solid rgba(36, 21, 9, 0.08);
+}
+
+.chopp-novidade-cartaz {
+  display: block;
+  background: var(--chopp-marrom);
+}
+
+.chopp-novidade-cartaz img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 1137;
+}
+
+.chopp-novidade figcaption {
+  padding: 14px 16px 16px;
+}
+
+.chopp-novidade h5 {
+  font-size: 1.05rem;
+  color: var(--chopp-azul);
+  margin: 0 0 6px;
+}
+
+.chopp-novidade p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--chopp-marrom-claro);
+}
+
+@media (max-width: 480px) {
+  .chopp-novidades {
+    gap: 12px;
+  }
+
+  .chopp-novidade figcaption {
+    padding: 10px 10px 12px;
+  }
+
+  .chopp-novidade h5 {
+    font-size: 0.95rem;
+  }
+
+  .chopp-novidade p {
+    font-size: 0.84rem;
+  }
+
+  .chopp-aviso-lote-hero {
+    font-size: 0.92rem;
+    padding: 9px 14px;
+  }
+}
+
 /* --- Layout do ginásio (mapa em que o visitante marca chopeira e mesa) --- */
 #layout-ginasio {
   scroll-margin-top: 96px;

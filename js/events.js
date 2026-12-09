@@ -117,6 +117,29 @@ const EVENTS = [
         posicaoImagem: "center 14%",
       },
     ],
+    // Novidades enviadas pela organização em 08/12/2026, com os cartazes dela.
+    novidades: {
+      etiqueta: "Novidades do baile",
+      titulo: "Bar de drinks e entrevero",
+      itens: [
+        {
+          titulo: "Bar especializado em drinks",
+          descricao: "Um bar completo e especializado em drinks para deixar a sua noite ainda mais especial!",
+          imagem: "assets/eventos/bar-de-drinks.webp",
+          imagemAlt: "Cartaz do Baile do Chopp: vamos ter bar especializado em drinks, um bar completo e especializado em drinks para deixar a sua noite ainda mais especial. 12/12, Comunidade Nova Ramada – Sede.",
+          largura: 640,
+          altura: 1137,
+        },
+        {
+          titulo: "Entrevero no pão ou no prato",
+          descricao: "Opção de petisco gourmet para acompanhar seu chopp!",
+          imagem: "assets/eventos/entrevero.webp",
+          imagemAlt: "Cartaz do Baile do Chopp: haverá entrevero no pão ou no prato como opção de petisco gourmet para acompanhar seu chopp.",
+          largura: 640,
+          altura: 1137,
+        },
+      ],
+    },
     chopps: {
       intro: "Qualidade, sabor e toda a tradição da Imigração Express Santa Maria para deixar essa noite ainda mais especial.",
       cartaz: "assets/eventos/cartaz-chopps.jpg",
@@ -129,18 +152,52 @@ const EVENTS = [
       ],
       barril: "Você pode escolher o tipo de chopp e comprar um barril exclusivo para o seu grupo, de 50 ou 30 litros — ideal para amigos, família e empresas. Garanta o seu e brinde essa noite especial!",
       tamanhosBarril: ["50 litros", "30 litros"],
+      // Aviso da organização em 08/12/2026.
+      aviso: "As chopeiras já estão esgotadas!",
     },
     // Tabela de preços enviada pela organização em 09/11/2026. Fica escondida e
     // aparece sozinha na abertura das vendas (LANCAMENTO_LOTES), junto com os
-    // botões de compra. Situação do lote: "a-venda" ou "em-breve".
+    // botões de compra. Situação do lote: "a-venda", "em-breve" ou "encerrado".
+    // Com "mudaEm", a partir desse horário valem os campos de "depois": o site
+    // troca sozinho, sem publicar de novo (ex.: Lote 1 encerra e Lote 2 abre à 0h de 12/12).
     tabelaPrecos: {
+      // Aviso da troca de lote (pedido de 08/12/2026), no card do início ("curto")
+      // e no alto da tabela ("longo"). Também troca sozinho no horário de "mudaEm".
+      avisoLotes: {
+        mudaEm: "2026-12-12T00:00:00-03:00",
+        antes: {
+          curto: "🎟️ Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às\u00a023h59!",
+          longo: "Lote 1 por R$ 55,00 somente até sexta-feira, 11/12, às\u00a023h59. A partir de sábado, 12/12, à\u00a00h, o ingresso passa para R$ 65,00. Faça sua reserva agora mesmo!",
+        },
+        depois: {
+          curto: "🎟️ Lote 2 à venda: R$ 65,00",
+          longo: "Lote 2 à venda: R$ 65,00. Na hora você vai pagar mais caro.",
+        },
+      },
       lotesTitulo: "Ingressos liberados por lote",
       lotes: [
-        { nome: "Lote 1", detalhe: "Promocional antecipado · poucas unidades", valor: "R$ 55,00", situacao: "a-venda" },
-        { nome: "Lote 2", detalhe: "Antecipado · ainda não liberado", valor: "R$ 65,00", situacao: "em-breve" },
+        {
+          nome: "Lote 1",
+          detalhe: "Promocional antecipado · poucas unidades",
+          chamada: "Disponível somente até sexta-feira, 11/12, às 23h59.",
+          valor: "R$ 55,00",
+          situacao: "a-venda",
+          mudaEm: "2026-12-12T00:00:00-03:00",
+          depois: { situacao: "encerrado", detalhe: "Promocional antecipado", chamada: "" },
+        },
+        {
+          nome: "Lote 2",
+          detalhe: "Antecipado · disponível a partir de sábado, 12/12, à 0h",
+          valor: "R$ 65,00",
+          situacao: "em-breve",
+          mudaEm: "2026-12-12T00:00:00-03:00",
+          depois: { situacao: "a-venda", detalhe: "Antecipado" },
+        },
         { nome: "Lote 3", detalhe: "Na hora você vai pagar mais caro.", chamada: "Faça sua reserva agora mesmo.", situacao: "em-breve" },
       ],
       barrisTitulo: "Barris de chopp",
+      // Aviso da organização em 08/12/2026: cada barril inclui mesa com chopeira.
+      barrisAviso: "Chopeiras esgotadas!",
       barrilInclui: ["Mesa com chopeira", "4 cadeiras", "1 ingresso", "Copo temático do baile"],
       barris: [
         {
@@ -163,9 +220,12 @@ const EVENTS = [
     },
     // Layout do ginásio enviado pela organização em 05/11/2026: chopeiras 1 a 13
     // na parede da esquerda, 14 a 18 na da direita e mesas 1 a 20 no centro.
+    // Em 08/12/2026 as chopeiras 1 a 13 viraram as mesas 21 a 33.
     // Posições vendidas ganham a inscrição "VENDIDA" e não podem mais ser marcadas.
     layoutGinasio: {
       imagem: "assets/eventos/layout-ginasio.png",
+      aviso: "As chopeiras já estão esgotadas!",
+      avisoMesas: "Novas mesas 21 a 33 na parede da esquerda, no lugar das chopeiras 1 a 13: à venda até sexta-feira, 11/12.",
       // Planilha do Google em que a organização marca as vendidas (1ª aba,
       // coluna Situação = VENDIDA). O site lê ao abrir e a cada 45 segundos.
       // Ela precisa estar compartilhada como "Qualquer pessoa com o link: Leitor";
@@ -174,7 +234,9 @@ const EVENTS = [
       planilhaVendidas: "1vVGZm6JphK1Rw7S7OWOKkM9AJ9gxXFhMwGCIyHpaqXE",
       // Reserva: vendidas escritas direto aqui (somam com a planilha),
       // ex.: chopeirasVendidas: [13], mesasVendidas: [5, 6].
-      chopeirasVendidas: [],
+      // 08/12/2026: as chopeiras esgotaram. As posições 1 a 13 viraram as mesas 21 a 33
+      // (ver main.js, layoutItens); as chopeiras 14 a 18 aparecem todas como vendidas.
+      chopeirasVendidas: [14, 15, 16, 17, 18],
       mesasVendidas: [],
     },
     lancamentoLotes: LANCAMENTO_LOTES,
