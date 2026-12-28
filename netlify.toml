@@ -1,10 +1,14 @@
-# Site estático + função de reservas do Baile do Chopp.
-# A publicação copia só os arquivos do site para dist/ (assim o código da
-# função e a pasta node_modules não ficam públicos). Se criar um arquivo novo
-# na raiz do site, inclua-o no comando abaixo.
+# SITE FORA DO AR desde 28/12/2026, a pedido da organização.
+# Todos os endereços respondem "página não encontrada" (404) com a página
+# fora-do-ar/404.html, e a função de reservas não é publicada.
+# O site completo continua nesta pasta. Para voltar ao ar, use a configuração
+# anterior (commit c4a2720):
+#   [build] command = "mkdir -p dist && cp -R index.html css js assets robots.txt sitemap.xml dist/"
+#   [functions] sem a linha "directory" (volta a usar netlify/functions)
 [build]
-  command = "mkdir -p dist && cp -R index.html css js assets robots.txt sitemap.xml dist/"
+  command = "mkdir -p dist && cp fora-do-ar/404.html dist/404.html"
   publish = "dist"
 
 [functions]
+  directory = "fora-do-ar/sem-funcoes"
   node_bundler = "esbuild"

@@ -1,0 +1,2 @@
+Pasta vazia de propósito: com o site fora do ar, o Netlify não publica nenhuma função
+(a função de reservas continua em netlify/functions/reservas, só não é publicada).
